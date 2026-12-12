@@ -52,6 +52,57 @@ try {
   await open(observer, "Delete now");
   await tab.getByText("Your queue is empty", { exact: true }).waitFor();
   console.log("Workspace labels, source restrictions, icon buttons, cross-tab live queue, refresh recovery and PDF download verified.");
+
+  await open(tab, "Images");
+  const png = await tab.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 30;
+    canvas.height = 20;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "red";
+    ctx.fillRect(10, 0, 20, 20);
+    return canvas.toDataURL().split(",")[1];
+  });
+  await tab.locator('input[type="file"]').first().setInputFiles({
+    name: "crop.png", mimeType: "image/png", buffer: Buffer.from(png, "base64"),
+  });
+  await open(tab, "Crop image");
+  await tab.getByLabel("Left (px)").fill("10");
+  assert.ok(await tab.getByRole("button", { name: "Apply crop" }).isDisabled());
+  await tab.getByLabel("Crop width (px)").fill("20");
+  await open(tab, "Apply crop");
+  await tab.getByLabel("Output format").selectOption("webp");
+  await open(tab, "Start conversion");
+  const crop = observer.getByRole("link", { name: "Download crop.png" });
+  await crop.waitFor();
+  const result = await crop.evaluate(async (link) => {
+    const blob = await (await fetch(link.href)).blob();
+    const image = await createImageBitmap(blob);
+    const ctx = new OffscreenCanvas(image.width, image.height).getContext("2d");
+    ctx.drawImage(image, 0, 0);
+    const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+    return [image.width, image.height, r > 240 && g < 15 && b < 15 && a === 255];
+  });
+  assert.deepEqual(result, [20, 20, true]);
+  await open(observer, "Delete now");
+  await tab.getByText("Your queue is empty", { exact: true }).waitFor();
+  console.log("Image preview, crop bounds, and downloaded WebP dimensions and pixels verified.");
+
+  await open(tab, "PDF Tools");
+  await tab.locator('input[type="file"]').first().setInputFiles({
+    name: "reopened.pdf", mimeType: "application/pdf", buffer: bytes,
+  });
+  await open(tab, "Settings for reopened.pdf");
+  await tab.waitForFunction(() => {
+    const page = document.querySelector('.pdf-preview canvas[aria-label="Page 1"]');
+    if (!page) return false;
+    const pixels = page.getContext("2d").getImageData(0, 0, page.width, page.height).data;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i] < 128 && pixels[i + 3] === 255) return true;
+    }
+    return false;
+  });
+  console.log("Reopened the generated PDF and rendered its text through the local preview.");
 } finally {
   await browser.close();
 }

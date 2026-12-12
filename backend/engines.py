@@ -188,6 +188,10 @@ def image(src, dest, spec):
                 return animated_image(original, dest, spec)
     input_name = str(src) + "[0]"
     args = ["convert", input_name, "-coalesce", "-auto-orient"]
+    crop = spec.get("crop")
+    if crop:
+        bounds = f"{crop['width']}x{crop['height']}+{crop['x']}+{crop['y']}"
+        args += ["+repage", "-crop", bounds, "+repage"]
     w, h = spec.get("width"), spec.get("height")
     if w or h:
         args += [

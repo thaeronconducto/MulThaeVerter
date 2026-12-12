@@ -9,6 +9,7 @@ AUDIO_IN = AUDIO + ("aac", "flac", "ogg", "opus", "aiff", "wma")
 VIDEO_IN = VIDEO + ("webm", "mkv", "m4v", "mpeg", "ts")
 IMAGES = ("jpg", "png", "webp", "avif", "gif", "heic", "bmp", "tiff", "ico")
 RAW = ("cr3", "nef", "arw", "raf", "orf")
+CROP_IMAGES = ("jpg", "png", "webp")
 IMAGE_IN = IMAGES + ("svg", "psd") + RAW
 TEXT = ("doc", "docx", "odt", "rtf", "txt", "md", "html")
 SHEETS = ("xls", "xlsx", "csv", "tsv", "ods")
@@ -66,8 +67,16 @@ def compressible(ext):
 def validate_settings(source, spec):
     ext = source["ext"]
     kind, target = spec["operation"], spec["target"]
-    if spec.get("crop") and (ext not in RAW or target != "png" or kind != "convert"):
-        raise ValueError("Photo crops require a camera RAW input and PNG output.")
+    crop = spec.get("crop")
+    if crop:
+        if kind != "convert":
+            raise ValueError("Choose Convert to crop an image.")
+        if ext in CROP_IMAGES and source.get("frames") == 1:
+            if (crop["x"] + crop["width"] > source["width"] or
+                    crop["y"] + crop["height"] > source["height"]):
+                raise ValueError("The crop extends past the edge of this image.")
+        elif ext not in RAW or target != "png":
+            raise ValueError("Choose a static JPG, PNG, WebP, or a RAW photo exported to PNG.")
     if source.get("locked") and kind != "unlock":
         raise ValueError("Use Unlock with password first.")
     if kind in pdf_catalog.TOOLS:

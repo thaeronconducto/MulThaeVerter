@@ -12,6 +12,7 @@ export type Source = {
   width?: number;
   height?: number;
   frames?: number;
+  can_crop?: boolean;
 };
 export type PhotoCrop = { x: number; y: number; width: number; height: number };
 export type Options = {
@@ -98,7 +99,8 @@ export function settings(d: Draft, common: Options): Options {
       ? preferred[d.source.family]
       : d.source.outputs[0];
   }
-  if (opt.target !== "png" || opt.operation !== "convert") opt.crop = null;
+  if (opt.operation !== "convert" || (!d.source.can_crop && opt.target !== "png"))
+    opt.crop = null;
   return opt;
 }
 export function estimate(s: Source, o: Options) {

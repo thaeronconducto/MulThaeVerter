@@ -1,17 +1,10 @@
 # MultThaeVerter
 
-Convert files in your browser or run the full converter on your Mac.
-
-[Open the browser edition](https://thaeronconducto.github.io/MulThaeVerter/)
-
-| Edition | What it handles | Where files are processed |
-|---|---|---|
-| Browser | Static JPG, PNG and WebP conversion, crop, resize and quality adjustment. PDF merge, split, rotate and reorder with page previews. | In the current tab. Download results before refreshing or closing it. |
-| Full local | Media, YouTube, RAW photos, batch document and e-book conversion, OCR and the complete PDF workbench. | Docker on your computer. The persistent queue is available at the loopback address below. |
+MultThaeVerter runs on your computer with Docker Desktop. Open the local workspace in your browser to convert audio, video, images, documents and e-books, prepare camera RAW photos for Canva, compress files, and edit or OCR PDFs. The app listens on `127.0.0.1` and processes uploaded files locally. YouTube retrieval and web-page import require internet access.
 
 ## Open the workspace
 
-Start Docker Desktop, then run this command from the project directory.
+Start Docker Desktop, then run this command from the project directory on the first launch or after updating the code.
 
 ```sh
 docker compose up --build -d
@@ -19,16 +12,15 @@ docker compose up --build -d
 
 Open [MultThaeVerter](http://127.0.0.1:8765/). Wait for **Engine online**, choose files or preview YouTube links, and select **Start conversion**. Use the settings button beside a source to override the batch settings or preview PDF pages. For a PDF merge, add at least two PDFs and set their order before starting.
 
-```sh
-docker compose logs -f worker
-docker compose stop
-```
+Stop the converter with `docker compose stop`. To use it again, start Docker Desktop and run `docker compose start` from the same directory.
 
 Docker keeps the queue and its files in the project’s named volume. Completed, failed, and interrupted jobs expire after 24 hours. **Delete now** removes an output immediately and releases inputs once no job references them. Cancelling a running job stops its encoder processes. Restarting the worker makes interrupted jobs available to retry.
 
 ## Conversion behavior
 
 For a camera RAW photo, choose **Images**, add the file, and click **Prepare for Canva** beside its name. Choose **Full photo** for a full-resolution sRGB PNG, or **4:5 close-up** and click the subject to center the frame. The displayed dimensions are the actual source pixels in the export. Apply the framing and select **Start conversion**.
+
+For a static JPG, PNG or WebP image, choose **Crop image** to select a rectangle in original pixels. The converter crops before resizing and encoding.
 
 - YouTube links require internet access. Preview individual videos or a playlist, deselect unwanted entries, and submit the selection. Multiple outputs from one source share a downloaded copy. YouTube may require sign-in or decline retrieval. The app reports that response, and file upload remains available for local copies.
 - MP3 and AAC-in-M4A support 128, 192, 256, and 320 kbps. WAV uses 48 kHz, 16-bit stereo PCM. Video exports preserve aspect ratio and cap the shorter dimension at the selected resolution.
@@ -38,10 +30,6 @@ For a camera RAW photo, choose **Images**, add the file, and click **Prepare for
 - The queue displays measured progress for download bytes, encoded time, and completed pages. Other engines report their current stage. Audio estimates use the selected bitrate or PCM layout. During longer variable-bitrate video encodes, the queue also projects a size range based on recent encoded bytes per second. Scene changes can shift the range. Verified outputs show actual sizes. Compression retains the original if it is already as small as the result.
 
 ## Development and verification
-
-To run the browser edition on its own, use Node.js 22 and run `npm ci`, `npm run build:pages`, then `npx vite preview --config vite.pages.config.ts --host 127.0.0.1`. The `dist-pages` directory can be served from a static subdirectory. The browser edition makes no upload requests and works independently of Docker. Output image dimensions are limited to 64 megapixels and 16,384 pixels per side. WebP export requires browser encoder support.
-
-For a fork, select **GitHub Actions** in **Settings → Pages → Build and deployment** and run the **Browser edition** workflow on `main`. It builds both workspaces, verifies the static edition in desktop and mobile Chromium viewports, and deploys the tested assets. Run the same release check locally with `npx playwright install chromium` and `node tests/browser_release.mjs` after building. Pass the deployed URL as the final argument to verify a live site.
 
 The React/TypeScript workspace builds with `npm ci && npm run build`. For UI development, run the Compose services and then `npm run dev`. Vite proxies requests to the local API. FastAPI exposes interactive API documentation at [localhost:8765/docs](http://127.0.0.1:8765/docs).
 

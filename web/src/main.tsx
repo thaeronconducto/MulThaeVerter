@@ -800,8 +800,10 @@ function App() {
                                   ? " · " + d.source.pages + " pages"
                                   : ""}
                               </small>
-                              {common.operation === "convert" && catalog?.raw_formats?.includes(d.source.ext) && (
-                                <button className="photo-action" onClick={() => setPhotoId(d.source.id)}>Prepare for Canva</button>
+                              {common.operation === "convert" && (d.source.can_crop || catalog?.raw_formats.includes(d.source.ext)) && (
+                                <button className="photo-action" onClick={() => setPhotoId(d.source.id)}>
+                                  {d.source.can_crop ? "Crop image" : "Prepare for Canva"}
+                                </button>
                               )}
                             </div>
                             {(common.operation === "merge" ||
@@ -1025,7 +1027,9 @@ function App() {
         <CameraPhoto key={photoDraft.source.id} source={photoDraft.source}
           initial={settings(photoDraft, common).crop} close={() => setPhotoId(null)}
           apply={crop => {
-            override(photoDraft.source.id, { target: "png", width: null, height: null, aspect: true, crop });
+            override(photoDraft.source.id, photoDraft.source.can_crop
+              ? { crop }
+              : { target: "png", width: null, height: null, aspect: true, crop });
             setPhotoId(null);
           }} />
       )}

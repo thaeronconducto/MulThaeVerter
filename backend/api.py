@@ -164,6 +164,8 @@ def preview(key: str):
 def photo_preview(key: str):
     with store.db() as c:
         meta = store.get_source(c, key)
+    if meta.get("can_crop"):
+        return raw_photo.image_preview(store.source_path(meta))
     if meta["ext"] not in catalog.RAW:
         raise HTTPException(404)
     return raw_photo.preview(store.source_path(meta))

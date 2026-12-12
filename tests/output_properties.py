@@ -5,7 +5,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 import pymupdf
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageOps
 from backend import catalog, engines, raw_photo
 from backend.api import Spec
 from backend.inspectors import command, probe
@@ -29,6 +29,28 @@ def exercise(root):
         pass
     else:
         raise AssertionError("A crop beyond the source was accepted")
+    # Static photos use the displayed orientation and crop before resize.
+    for ext in catalog.CROP_IMAGES:
+        src = root / f"oriented.{ext}"
+        exif = Image.Exif()
+        exif[274] = 6
+        pixels.save(src, exif=exif)
+        with Image.open(src) as original:
+            oriented = ImageOps.exif_transpose(original).convert("RGB")
+        preview = raw_photo.image_preview(src)
+        assert (preview["width"], preview["height"]) == oriented.size
+        region = {"x": 30, "y": 5, "width": 24, "height": 20}
+        spec = {**base, "crop": region}
+        out = engines.image(src, root / f"{ext}-crop.png", spec)
+        with Image.open(out) as cropped:
+            expected = oriented.crop((30, 5, 54, 25))
+            assert cropped.size == expected.size, (ext, cropped.size)
+            difference = ImageChops.difference(cropped.convert("RGB"), expected)
+            assert max(hi for lo, hi in difference.getextrema()) <= 3, ext
+        resized = engines.image(src, root / f"{ext}-small.webp", {**spec, "width": 12})
+        with Image.open(resized) as result:
+            assert result.size == (12, 10)
+    print("Static JPG, PNG and WebP crops matched oriented previews and resized correctly.", flush=True)
     # Unequal delays, a transparent background, and visibly different frames.
     frames = []
     for n in range(3):

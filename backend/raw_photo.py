@@ -75,7 +75,11 @@ def read_pixels(developed):
 
 def preview(source):
     with developed_frame(source) as developed:
-        photo = read_pixels(developed)
+        return image_preview(developed)
+
+
+def image_preview(source):
+    photo = read_pixels(source)
     width, height = photo.size
     photo.thumbnail((960, 960), Image.Resampling.LANCZOS)
     data = io.BytesIO()

@@ -965,6 +965,17 @@ dialog .advanced-fields,
   border-radius: 8px;
   padding: 8px;
 }
+.crop-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+}
+.crop-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 12px;
+}
 .photo-surface {
   position: relative;
   max-width: 100%;

@@ -5,13 +5,11 @@ import type { Source } from "./types";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 export default function PdfPreview({
   source,
-  previewUrl,
   onRegion,
   marks = [],
   selection,
 }: {
-  source: Pick<Source, "id" | "pages">;
-  previewUrl?: string;
+  source: Source;
   onRegion?: (page: number, rect: Region) => void;
   marks?: Mark[];
   selection?: { page: number; rect: Region } | null;
@@ -40,7 +38,10 @@ export default function PdfPreview({
       .then(async (pdf) => {
         if (cancelled) return;
         pdf.GlobalWorkerOptions.workerSrc = workerUrl;
-        const task = pdf.getDocument({ url: previewUrl ?? "/api/sources/" + source.id + "/preview", isEvalSupported: false });
+        const task = pdf.getDocument({
+          url: "/api/sources/" + source.id + "/preview",
+          isEvalSupported: false,
+        });
         cleanup = () => {
           void task.destroy();
         };
@@ -64,7 +65,7 @@ export default function PdfPreview({
       cancelled = true;
       cleanup();
     };
-  }, [source.id, previewUrl, page]);
+  }, [source.id, page]);
   return (
     <div className="pdf-preview">
       {error ? (

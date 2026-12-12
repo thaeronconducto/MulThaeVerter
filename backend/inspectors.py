@@ -72,15 +72,17 @@ def inspect_file(meta):
             )
             meta["pages"] = len(doc)
     elif ext in catalog.IMAGES:
-        if ext in ("gif", "png", "webp", "avif"):
+        if ext in (*catalog.CROP_IMAGES, "gif", "avif"):
             from PIL import Image
 
             with Image.open(path) as image:
-                meta.update(
-                    width=image.width,
-                    height=image.height,
-                    frames=getattr(image, "n_frames", 1),
-                )
+                width, height = image.size
+                frames = getattr(image, "n_frames", 1)
+                if ext in catalog.CROP_IMAGES and frames == 1:
+                    if image.getexif().get(274) in (5, 6, 7, 8):
+                        width, height = height, width
+                    meta["can_crop"] = True
+                meta.update(width=width, height=height, frames=frames)
             return meta
         frames = (
             command(["identify", "-ping", "-format", "%w %h\n", path], timeout=60)

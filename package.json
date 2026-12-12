@@ -6,13 +6,10 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --host 127.0.0.1",
-    "build:pages": "tsc --noEmit && vite build --config vite.pages.config.ts"
+    "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {
-    "fflate": "^0.8.2",
     "lucide-react": "^0.468.0",
-    "pdf-lib": "^1.17.1",
     "pdfjs-dist": "4.10.38",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
