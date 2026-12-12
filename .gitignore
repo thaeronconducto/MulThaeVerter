@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env
+.venv/
+.data/
+__pycache__/
+.pytest_cache/
+*.pyc
+.DS_Store
+.ruff_cache/
+exports/
+*.pdf
+*.CR3
+*.cr3
+*.sqlite3*
+dist-pages/
+.env.*
