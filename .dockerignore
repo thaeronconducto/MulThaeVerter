@@ -1,0 +1,17 @@
+.git
+node_modules
+dist
+.venv
+.data
+__pycache__
+**/__pycache__
+.DS_Store
+.ruff_cache/
+exports/
+*.pdf
+dist-pages/
+.env
+.env.*
+*.sqlite3*
+*.CR3
+*.cr3

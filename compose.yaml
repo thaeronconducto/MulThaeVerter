@@ -1,0 +1,24 @@
+services:
+  web:
+    image: multthaeverter:local
+    build: .
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - workspace:/data
+    init: true
+    restart: unless-stopped
+  worker:
+    image: multthaeverter:local
+    command: ["python", "-m", "backend.worker"]
+    environment:
+      MULT_WORKERS: "${MULT_WORKERS:-2}"
+    depends_on:
+      - web
+    volumes:
+      - workspace:/data
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 15s
+volumes:
+  workspace:
